@@ -1,4 +1,4 @@
-# Publish site/ to GitHub Pages (https://morelcorp.ca/thecollection/) on every push to main,
+# Publish site/ to GitHub Pages (https://morelcorp.ca/collection/) on every push to main,
 # after the unit tests pass.
 name: Deploy to Pages
 

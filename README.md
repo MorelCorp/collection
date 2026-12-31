@@ -17,7 +17,7 @@ and chain bonuses; solo, beat your best).
 
 ## Play on an iPhone
 
-1. Open **https://morelcorp.ca/thecollection/** in Safari.
+1. Open **https://morelcorp.ca/collection/** in Safari.
 2. Tap Share, then **Add to Home Screen**.
 
 Every push to `main` publishes `site/` there (GitHub Pages, `.github/workflows/pages.yml`).

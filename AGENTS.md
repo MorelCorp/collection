@@ -5,8 +5,8 @@ truth. `CLAUDE.md` only imports it; edit this file, not that one.
 
 A library of small HTML games, installed on an iPhone as one PWA (Add to Home Screen).
 Plain HTML/CSS/ES modules in `site/`: **no build step, no runtime dependencies**. `site/` is
-the whole app. Live at https://morelcorp.ca/thecollection/ (GitHub Pages project site of the
-public repo `MorelCorp/thecollection`): every push to `main` runs the unit tests and publishes
+the whole app. Live at https://morelcorp.ca/collection/ (GitHub Pages project site of the
+public repo `MorelCorp/collection`): every push to `main` runs the unit tests and publishes
 `site/` (`.github/workflows/pages.yml`). A push to main is a release: bump `VERSION` first.
 
 ## Layout
@@ -41,7 +41,7 @@ text in French; keep code, comments, identifiers and these docs in English. Typo
 no-break space before `:` (`'Score\u00a0: 12'`), no space before `!` or `?`, `’` for apostrophes.
 French words are longer than English ones: check every new label on an iPhone SE (375 px)
 for wrapping and overflow (buttons, score boxes, overlays, the update bar). App name: "La
-Collection" (the repo and URL stay `thecollection`). Game titles: Doubles, Wordy, Formes,
+Collection" (the repo and URL are `collection`). Game titles: Doubles, Wordy, Formes,
 Trios, Décuple, Calendula, Pagode,
 Vieux-Québec, Dés brillants. A game's `id` never changes with its title (it keys the saves).
 
