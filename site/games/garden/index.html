@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#0f2318" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Jardinage · La Collection</title>
+    <link rel="manifest" href="../../manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="../../css/base.css" />
+    <link rel="stylesheet" href="../../css/game.css" />
+    <link rel="stylesheet" href="garden.css" />
+    <script type="module" src="garden.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="bar">
+        <div class="nav">
+          <a class="btn btn-small back" href="../../" aria-label="Retour à La Collection">‹ Jeux</a>
+          <button type="button" class="btn help-btn"></button>
+        </div>
+        <h1>Jardinage</h1>
+        <div class="scores">
+          <div class="score-box" id="score-box">
+            <span class="label">Score</span>
+            <span class="value" id="score">0</span>
+          </div>
+          <div class="score-box">
+            <span class="label">Record</span>
+            <span class="value" id="best">0</span>
+          </div>
+        </div>
+      </div>
+      <div class="roundline">
+        <nav class="views" id="views" aria-label="Vue"></nav>
+        <ol class="rounds" id="rounds" aria-label="Manches"></ol>
+        <button type="button" class="btn btn-small" data-act="undo" id="undo">Annuler</button>
+        <button type="button" class="btn btn-small" data-act="new">Nouvelle partie</button>
+      </div>
+    </header>
+
+    <main class="play" id="play" data-board>
+      <section class="rondel" id="rondel" aria-label="Rondelle"></section>
+      <section class="guide" id="guide">
+        <div class="guide-line">
+          <p id="guide-text" aria-live="polite"></p>
+          <div class="guide-actions" id="guide-actions"></div>
+        </div>
+        <div class="chips-row">
+          <div class="chips" id="chips"></div>
+          <div id="extra"></div>
+        </div>
+      </section>
+
+      <section class="sheets" id="sheets">
+        <nav class="tabs" id="tabs" aria-label="Feuille"></nav>
+        <article class="panel jardin" id="panel-jardin"><h2>Jardin</h2><div class="content" id="garden"></div></article>
+        <article class="panel vivaces" id="panel-vivaces"><h2>Vivaces</h2><div class="content" id="vivaces"></div></article>
+        <article class="panel ruche" id="panel-ruche"><h2>Ruche</h2><div class="content" id="ruche"></div></article>
+        <article class="panel fruits" id="panel-fruits"><h2>Fruits</h2><div class="content" id="fruits"></div></article>
+        <article class="panel cabanon" id="panel-cabanon"><h2>Cabanon</h2><div class="content" id="cabanon"></div></article>
+      </section>
+
+      <section class="foot">
+        <button type="button" class="her" id="her" data-act="her"></button>
+        <button type="button" class="goods" id="goods" data-act="goods"></button>
+      </section>
+    </main>
+
+    <p class="toast" id="toast" role="status" hidden></p>
+
+    <div class="overlay final" id="final" hidden></div>
+
+    <dialog class="sheet info-sheet" id="info">
+      <div class="sheet-head"><h2 id="info-title"></h2></div>
+      <div id="info-body"></div>
+      <div class="sheet-actions" id="info-actions"></div>
+    </dialog>
+  </body>
+</html>

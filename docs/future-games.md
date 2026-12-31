@@ -126,3 +126,5 @@ Work on the app itself (menu, shell, kit), not a single game. Same statuses as a
 - Menu: colours per game (`v0.13.0`): each game has a `color` in `games.js`; tinted icons and cards, colour bars under the title, faint grid behind
 - Billes — `marbles` (v0.15.0): aim once, launch a string of marbles, break the numbered blocks (Ballz
   genre, our own look); triangles, bombs and lasers, deterministic physics in `logic.js`
+- Jardinage — `garden` (v0.16.0): solo roll-and-write (Three Sisters rules, our own look), against la
+  voisine; rules in [garden-rules.md](garden-rules.md). Later, maybe: a weather option

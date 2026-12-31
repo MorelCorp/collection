@@ -27,6 +27,7 @@ site/
 templates/game/      what `npm run new-game` copies (+ templates/game.test.mjs)
 docs/new-game.md     how to make a game: read this, not the other games
 docs/dice-sheets.md  rules and data of Dés brillants' three sheets
+docs/garden-rules.md  rules and sheet data of Jardinage
 docs/future-games.md backlog: games to add later, then app to-dos
 tests/               node:test unit tests (*.test.mjs) + Playwright e2e (e2e/; specs import
                      test/expect from e2e/fixture.js, which skips the splash)
@@ -44,7 +45,7 @@ French words are longer than English ones: check every new label on an iPhone SE
 for wrapping and overflow (buttons, score boxes, overlays, the update bar). App name: "La
 Collection" (the repo and URL are `collection`). Game titles: Doubles, Wordy, Formes,
 Trios, Décuple, Calendula, Pagode,
-Vieux-Québec, Dés brillants, Billes. A game's `id` never changes with its title (it keys the saves).
+Vieux-Québec, Dés brillants, Billes, Jardinage. A game's `id` never changes with its title (it keys the saves).
 
 **Wordy's words are frozen.** Wordy plays in French (default) or English (FR/EN button), each
 with its own word list, progress and stats. `site/games/wordy/words-fr.js` (1500 answers, from
@@ -66,6 +67,9 @@ placed tiles, habitants). Never rename, reorder or remove them: add a new letter
 **Dés brillants' sheets are frozen.** The data of the three sheets (`joyaux.js`,
 `cristaux.js`, `tresors.js`; flow in `engine.js`) and their box indexes are in the saves. Never edit a released sheet:
 add a new one. Their rules are in [docs/dice-sheets.md](docs/dice-sheets.md).
+
+**Jardinage's sheet is frozen.** The data in `site/games/garden/data.js` (ids, indexes, box order)
+is in the saves. Never edit a released sheet. Its rules are in [docs/garden-rules.md](docs/garden-rules.md).
 
 **No social features.** No "Partager" button, share text, leaderboard or account in any game:
 the social side happens in person ("t’as essayé le Wordy aujourd’hui?"). (Sharing a backup

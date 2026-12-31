@@ -85,4 +85,12 @@ export const GAMES = [
     icon: 'games/marbles/icon.svg',
     color: '#38bdf8',
   },
+  {
+    id: 'garden',
+    title: 'Jardinage',
+    tagline: 'Semez, arrosez et récoltez avant que la voisine se serve.',
+    path: 'games/garden/',
+    icon: 'games/garden/icon.svg',
+    color: '#7cb342',
+  },
 ];

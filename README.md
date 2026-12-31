@@ -14,7 +14,8 @@ a stacked layout by pairs; a daily deal and free play, with our own tiles or cla
 Québec City tile by tile, claim streets, walled quarters, churches and farms; solo or
 against the computer). Dés brillants (roll six gem dice, mark them on a sheet of five zones
 and chain bonuses; solo, beat your best). Billes (aim, launch a string of marbles, break the
-numbered blocks before they reach the bottom).
+numbered blocks before they reach the bottom). Jardinage (roll-and-write garden: plant,
+water and harvest before the neighbour helps herself; solo).
 
 ## Play on an iPhone
 
