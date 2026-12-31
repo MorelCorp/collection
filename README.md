@@ -13,7 +13,8 @@ calendar with ten pentominoes, leaving today's date). Pagode (mahjong-style soli
 a stacked layout by pairs; a daily deal and free play, with our own tiles or classic ones). Vieux-Québec (tile-laying: build old
 Québec City tile by tile, claim streets, walled quarters, churches and farms; solo or
 against the computer). Dés brillants (roll six gem dice, mark them on a sheet of five zones
-and chain bonuses; solo, beat your best).
+and chain bonuses; solo, beat your best). Billes (aim, launch a string of marbles, break the
+numbered blocks before they reach the bottom).
 
 ## Play on an iPhone
 

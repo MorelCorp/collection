@@ -77,4 +77,12 @@ export const GAMES = [
     icon: 'games/dice/icon.svg',
     color: '#c2185b',
   },
+  {
+    id: 'marbles',
+    title: 'Billes',
+    tagline: 'Visez, lancez vos billes et cassez les blocs avant qu’ils touchent le bas.',
+    path: 'games/marbles/',
+    icon: 'games/marbles/icon.svg',
+    color: '#38bdf8',
+  },
 ];

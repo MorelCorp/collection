@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#12141c" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Billes · La Collection</title>
+    <link rel="manifest" href="../../manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="../../css/base.css" />
+    <link rel="stylesheet" href="../../css/game.css" />
+    <link rel="stylesheet" href="marbles.css" />
+    <script type="module" src="marbles.js"></script>
+  </head>
+  <body>
+    <header class="bar">
+      <div class="nav">
+        <a class="btn btn-small back" href="../../" aria-label="Retour à La Collection">‹ Jeux</a>
+        <button type="button" class="btn help-btn"></button>
+      </div>
+      <h1>Billes</h1>
+      <div class="scores">
+        <div class="score-box">
+          <span class="label">Tour</span>
+          <span class="value" id="score">1</span>
+        </div>
+        <div class="score-box">
+          <span class="label">Record</span>
+          <span class="value" id="best">0</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="actions">
+      <button id="recall" type="button" class="btn btn-small" disabled>Rappeler</button>
+      <button id="new" type="button" class="btn btn-small">Nouvelle partie</button>
+    </div>
+
+    <main class="play" id="play">
+      <div class="board" data-board id="board">
+        <canvas id="canvas" role="img" aria-label="Plateau de jeu"></canvas>
+        <div class="overlay" id="overlay" hidden>
+          <p class="overlay-title" id="overlay-title"></p>
+          <p class="overlay-text" id="overlay-text"></p>
+          <div class="overlay-actions" id="overlay-actions"></div>
+        </div>
+      </div>
+    </main>
+
+    <p class="hint">Tirez vers le bas pour viser (ou cliquez).</p>
+  </body>
+</html>

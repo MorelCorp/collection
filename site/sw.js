@@ -9,7 +9,7 @@
 // Saves live in localStorage, which this worker never touches: only the
 // "tc-shell-*" caches are replaced on update.
 
-const VERSION = '0.14.0';
+const VERSION = '0.15.0';
 const CACHE = `tc-shell-${VERSION}`;
 
 const ASSETS = [
@@ -104,6 +104,13 @@ const ASSETS = [
   'games/dice/index.html',
   'games/dice/joyaux.js',
   'games/dice/tresors.js',
+  'games/marbles/',
+  'games/marbles/art.js',
+  'games/marbles/icon.svg',
+  'games/marbles/index.html',
+  'games/marbles/logic.js',
+  'games/marbles/marbles.css',
+  'games/marbles/marbles.js',
 ];
 
 self.addEventListener('install', (event) => {

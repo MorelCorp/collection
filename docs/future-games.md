@@ -124,3 +124,5 @@ Work on the app itself (menu, shell, kit), not a single game. Same statuses as a
   - v0.14.0: two more sheets, Cristaux (Clever Cubed rules) and Trésors (Clever 4Ever rules), and Joyaux on the real numbers; see `docs/dice-sheets.md`
 - Menu: favourites (`v0.13.0`): star on each card, "Favoris" replaces the top row, `tc:prefs`
 - Menu: colours per game (`v0.13.0`): each game has a `color` in `games.js`; tinted icons and cards, colour bars under the title, faint grid behind
+- Billes — `marbles` (v0.15.0): aim once, launch a string of marbles, break the numbered blocks (Ballz
+  genre, our own look); triangles, bombs and lasers, deterministic physics in `logic.js`
