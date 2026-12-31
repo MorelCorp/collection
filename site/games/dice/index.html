@@ -41,6 +41,7 @@
 
     <div class="actions">
       <p class="prompt" id="prompt" aria-live="polite"></p>
+      <button id="sheet-btn" type="button" class="btn btn-small" aria-haspopup="dialog">Joyaux ▾</button>
       <button id="new" type="button" class="btn btn-small">Nouvelle partie</button>
     </div>
 
@@ -49,12 +50,13 @@
         <section class="dicearea" aria-label="Dés">
           <div class="dice" id="dice"></div>
           <div class="strips">
-            <div class="strip"><span class="slabel">Choix</span><div class="minis" id="slots"></div></div>
+            <div class="strip"><span class="slabel" id="slots-label">Choix</span><div class="minis" id="slots"></div></div>
             <div class="strip"><span class="slabel">Plateau</span><div class="minis" id="tray"></div></div>
           </div>
           <div class="btns">
             <button id="b-reroll" type="button" class="btn gbtn">Relancer <b id="n-reroll">0</b></button>
             <button id="b-plus" type="button" class="btn gbtn">+1 <b id="n-plus">0</b></button>
+            <button id="b-extra" type="button" class="btn gbtn" hidden><span id="extra-name"></span><span class="held" id="extra-held"></span></button>
             <button id="b-main" type="button" class="btn gbtn">Passer</button>
           </div>
         </section>
@@ -66,5 +68,16 @@
         </div>
       </div>
     </main>
+
+    <dialog class="sheet" id="sheets-dialog" aria-label="Choisir une feuille">
+      <h2>Choisir une feuille</h2>
+      <div class="choices" id="sheet-list"></div>
+      <div class="sheet-actions"><button type="button" class="btn" data-close>Fermer</button></div>
+    </dialog>
+    <dialog class="sheet" id="choose" aria-label="Choisir la marque">
+      <h2 id="choose-title"></h2>
+      <div class="choices grid" id="choose-list"></div>
+      <div class="sheet-actions"><button type="button" class="btn" data-close>Annuler</button></div>
+    </dialog>
   </body>
 </html>

@@ -26,6 +26,7 @@ site/
   games/<id>/        one folder per game: index.html, <id>.js, <id>.css, icon.svg, logic.js
 templates/game/      what `npm run new-game` copies (+ templates/game.test.mjs)
 docs/new-game.md     how to make a game: read this, not the other games
+docs/dice-sheets.md  rules and data of Dés brillants' three sheets
 docs/future-games.md backlog: games to add later, then app to-dos
 tests/               node:test unit tests (*.test.mjs) + Playwright e2e (e2e/; specs import
                      test/expect from e2e/fixture.js, which skips the splash)
@@ -61,6 +62,10 @@ reorder or remove a released layout or renumber kinds: add a new layout instead.
 **Vieux-Québec's tile letters are frozen.** The tile types `A`–`X` in
 `site/games/quebec/logic.js` (and the order of each type's `features`) are in the saves (stack,
 placed tiles, habitants). Never rename, reorder or remove them: add a new letter instead.
+
+**Dés brillants' sheets are frozen.** The data of the three sheets (`joyaux.js`,
+`cristaux.js`, `tresors.js`; flow in `engine.js`) and their box indexes are in the saves. Never edit a released sheet:
+add a new one. Their rules are in [docs/dice-sheets.md](docs/dice-sheets.md).
 
 **No social features.** No "Partager" button, share text, leaderboard or account in any game:
 the social side happens in person ("t’as essayé le Wordy aujourd’hui?"). (Sharing a backup

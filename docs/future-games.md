@@ -121,5 +121,6 @@ Work on the app itself (menu, shell, kit), not a single game. Same statuses as a
   - v0.11.6–v0.12.0: upright habitants without rings, tap a tile or habitant to see how it scores,
     two-tile variant (option at the start: each player keeps a second tile and picks which to lay)
 - Dés brillants — `dice` (v0.11.0): dice-and-sheet solo game (That's Pretty Clever rules incl. the solo variant, our own gem sheet "Joyaux")
+  - v0.14.0: two more sheets, Cristaux (Clever Cubed rules) and Trésors (Clever 4Ever rules), and Joyaux on the real numbers; see `docs/dice-sheets.md`
 - Menu: favourites (`v0.13.0`): star on each card, "Favoris" replaces the top row, `tc:prefs`
 - Menu: colours per game (`v0.13.0`): each game has a `color` in `games.js`; tinted icons and cards, colour bars under the title, faint grid behind
