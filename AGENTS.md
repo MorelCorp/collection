@@ -68,8 +68,9 @@ placed tiles, habitants). Never rename, reorder or remove them: add a new letter
 `cristaux.js`, `tresors.js`; flow in `engine.js`) and their box indexes are in the saves. Never edit a released sheet:
 add a new one. Their rules are in [docs/dice-sheets.md](docs/dice-sheets.md).
 
-**Jardinage's sheet is frozen.** The data in `site/games/garden/data.js` (ids, indexes, box order)
-is in the saves. Never edit a released sheet. Its rules are in [docs/garden-rules.md](docs/garden-rules.md).
+**Jardinage's sheet can still change.** The data in `site/games/garden/data.js` (ids, indexes, box
+order) is in the saves, so a change there bumps the store `version` with a migration that drops the
+game in progress and keeps `best` and `gamesPlayed`. Its rules are in [docs/garden-rules.md](docs/garden-rules.md).
 
 **No social features.** No "Partager" button, share text, leaderboard or account in any game:
 the social side happens in person ("t’as essayé le Wordy aujourd’hui?"). (Sharing a backup
@@ -84,6 +85,8 @@ file from the menu is not social and stays.)
 - Records are `{ v, data, savedAt }`. **Changing the shape of a game's saved data = bump its
   `version` in `gameStore(...)` and add `migrations[oldVersion]`** (pure function old → new).
   Never rename or drop a key without a migration. Add a test in `tests/store.test.mjs` style.
+- **A game in progress is expendable** (JF's call): never compromise a design to keep one. The
+  migration may simply drop it. Records, stats, daily/word progress and favourites are always kept.
 - `store.js` backs up unreadable or unmigratable records to `tc:backup:*` and never overwrites a
   record from a newer version. Keep those guarantees.
 - The service worker must never touch localStorage; it only replaces `tc-shell-*` caches.

@@ -147,6 +147,7 @@ test('tiles follow the drag, stop with it, and come back with it', async ({ page
   await d.to(5, 0);
   expect(await colOf(page, 8)).toBeCloseTo(3, 1); // never past its destination
   await d.to(1, 0);
+  await page.waitForTimeout(200); // finger held still: no momentum, however fast the machine
   await d.release(); // under 1.5 squares: no move, slides back
   await expect.poll(() => colOf(page, 8)).toBe(0);
   await expect(page.locator('.tile')).toHaveCount(1);

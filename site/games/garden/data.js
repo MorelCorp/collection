@@ -1,5 +1,5 @@
-// Jardinage: the sheet (docs/garden-rules.md). FROZEN once released: these ids, indexes and box
-// orders are in the saves. Never edit; a different sheet is a new sheet.
+// Jardinage: the sheet (docs/garden-rules.md). These ids, indexes and box orders are
+// in the saves: a change here bumps the store version in garden.js (see AGENTS.md).
 
 function freeze(o) {
   Object.values(o).forEach((v) => v && typeof v === 'object' && freeze(v));
