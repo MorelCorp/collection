@@ -37,9 +37,14 @@ body {
   background: var(--game-accent);
   color: #fff;
 }
-.actions > #new,
 .actions > #tiles-btn {
   margin-left: auto;
+}
+@media (max-width: 420px) {
+  .actions .btn-small {
+    padding: 0 8px;
+    font-size: 14px;
+  }
 }
 .actions [hidden] {
   display: none;
@@ -52,7 +57,9 @@ body {
   position: relative;
   border-radius: calc(var(--tw) * 0.25);
   background: radial-gradient(ellipse at 50% 40%, #2a2f48, var(--surface));
-  /* width and height are set inline by pagoda.js */
+  /* width and height are set inline by pagoda.js; a bit wider than .play, centred on it */
+  flex: none;
+  max-width: none;
 }
 
 .tile {
@@ -154,17 +161,4 @@ body {
 
 .overlay-text {
   white-space: pre-line;
-}
-
-.tile-seg {
-  align-items: center;
-  margin-top: calc(10 * var(--ui));
-}
-.tile-seg .seg-label {
-  padding: 0 calc(8 * var(--ui)) 0 calc(6 * var(--ui));
-  font-weight: 600;
-  white-space: nowrap;
-}
-.tile-seg .btn-small {
-  flex: 1;
 }

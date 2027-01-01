@@ -2,7 +2,7 @@
 
 body {
   /* Height taken by everything but the well: bar, actions, controls, hint, gaps, safe areas. */
-  --chrome: calc(var(--safe-top) + var(--safe-bottom) + 262 * var(--ui));
+  --chrome: calc(var(--safe-top) + var(--safe-bottom) + 282 * var(--ui));
   --cell: min(calc((var(--avail) - 10 * var(--ui)) / 14), calc((100vh - var(--chrome)) / 20));
   --cell: min(calc((var(--avail) - 10 * var(--ui)) / 14), calc((100dvh - var(--chrome)) / 20));
   --boardw: calc(var(--cell) * 14 + 10 * var(--ui));

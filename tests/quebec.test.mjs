@@ -39,6 +39,15 @@ test('tile counts: 72 tiles, 71 in the stack', () => {
   assert.ok(L.isValidState(s));
 });
 
+// The printed base game's tile distribution sheet (25 pictures: D is there twice, 3 + the start).
+test('tile counts are those of the printed base game', () => {
+  const printed = {
+    B: 4, A: 2, C: 1, R: 3, Q: 1, T: 1, S: 2, N: 3, M: 2, P: 3, O: 2, G: 1, F: 2, I: 2, H: 3,
+    E: 5, K: 3, J: 3, L: 3, D: 4, U: 8, V: 9, W: 4, X: 1,
+  };
+  assert.deepEqual(Object.fromEntries(L.TILE_IDS.map((t) => [t, L.TILES[t].count])), Object.fromEntries(L.TILE_IDS.map((t) => [t, printed[t]])));
+});
+
 test('every tile type is consistent in all four rotations', () => {
   for (const t of L.TILE_IDS) {
     for (let rot = 0; rot < 4; rot++) {

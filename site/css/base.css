@@ -16,6 +16,17 @@
   color-scheme: dark;
 }
 
+/* Installed on an iPhone with a notch or an island, iOS blurs what is under the status bar,
+   down to about 90px, well past the safe area. Start lower there. (Home-button iPhones have a
+   20px inset and keep it; landscape has none.) Always use --safe-top, never env() directly. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    :root {
+      --safe-top: max(env(safe-area-inset-top, 0px), min(86px, (env(safe-area-inset-top, 0px) - 24px) * 5));
+    }
+  }
+}
+
 *,
 *::before,
 *::after {
@@ -146,7 +157,7 @@ button {
 .sheet {
   width: min(calc(100vw - 24px), 420px);
   max-width: none;
-  max-height: calc(100dvh - 24px);
+  max-height: calc(100dvh - 2 * max(12px, var(--safe-top))); /* centred: clear of the status bar */
   padding: 16px;
   border: 1px solid var(--line);
   border-radius: 20px;

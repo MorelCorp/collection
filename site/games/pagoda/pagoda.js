@@ -164,7 +164,6 @@ function render(out = []) {
   $('streak-box').hidden = !daily;
   $('streak').textContent = L.currentStreak(save.stats, L.dayKey());
   $('new').hidden = daily;
-  $('tiles-btn').hidden = !daily;
   $('mode-daily').setAttribute('aria-pressed', String(daily));
   $('mode-free').setAttribute('aria-pressed', String(!daily));
   $('hint').disabled = g.won;
@@ -275,21 +274,14 @@ function onTile(i, el) {
   }
 }
 
-function syncTileSeg() {
-  for (const b of document.querySelectorAll('#tile-seg [data-tiles]')) b.setAttribute('aria-pressed', String(b.dataset.tiles === save.tiles));
-}
-
-function openTiles() {
-  syncTileSeg();
-  $('layout-list').hidden = true;
-  $('layouts-title').textContent = 'Tuiles';
-  $('layouts').showModal();
+/** The other tile set, at once. */
+function switchTiles() {
+  save.tiles = save.tiles === 'classic' ? 'collection' : 'classic';
+  persist();
+  render();
 }
 
 function openLayouts() {
-  syncTileSeg();
-  $('layout-list').hidden = false;
-  $('layouts-title').textContent = 'Nouvelle partie';
   const small = Math.min(innerWidth, innerHeight) < 700;
   const list = $('layout-list');
   list.replaceChildren();
@@ -329,15 +321,7 @@ $('mode-daily').addEventListener('click', () => switchMode('daily'));
 $('mode-free').addEventListener('click', () => switchMode('free'));
 $('hint').addEventListener('click', doHint);
 $('new').addEventListener('click', openLayouts);
-$('tiles-btn').addEventListener('click', openTiles);
-$('tile-seg').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-tiles]');
-  if (!b || b.dataset.tiles === save.tiles) return;
-  save.tiles = b.dataset.tiles;
-  syncTileSeg();
-  persist();
-  render();
-});
+$('tiles-btn').addEventListener('click', switchTiles);
 $('layouts').addEventListener('click', (e) => {
   if (e.target === $('layouts') || e.target.closest('[data-close]')) $('layouts').close();
 });
@@ -368,7 +352,7 @@ startShell({
         <li><b>Indice</b> : allume une paire possible. Les indices sont illimités, mais comptés.</li>
         <li>Plus de paire libre ? <b>Mélanger</b> redistribue les tuiles restantes (toujours résoluble). Les mélanges sont comptés eux aussi.</li>
         <li><b>Du jour</b> : la même pagode pour tout le monde, une par jour. Réussissez-la chaque jour pour allonger votre série.</li>
-        <li><b>Tuiles</b> : deux styles, <b>Collection</b> (nos dessins) ou <b>Classiques</b> (tuiles de mahjong traditionnelles). Le choix se fait dans la fenêtre « Nouvelle partie », ou avec le bouton Tuiles du mode Du jour.</li>
+        <li><b>Tuiles</b> : deux styles, <b>Collection</b> (nos dessins) ou <b>Classiques</b> (tuiles de mahjong traditionnelles). Le bouton <b>Tuiles</b> passe de l’un à l’autre.</li>
         <li><b>Libre</b> : choisissez le plan et jouez à votre rythme; vos victoires sont comptées par plan.</li>
         <li>Au clavier : <b>I</b> pour un indice, <b>M</b> pour mélanger quand il n’y a plus de coup.</li>
       </ul>

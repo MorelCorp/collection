@@ -37,7 +37,8 @@ let beams = []; // { r, c, across, t, hue }
 let keyAim = null; // angle chosen with the keys, while it is shown
 let keyAngle = Math.PI / 2;
 let mouse = null; // { x, y } in client px, while a mouse is over the play area
-let drag = null; // the press in progress: { id, x, y, mouse, moved }
+let drag = null; // the press in progress: { id, x, y, to, mouse, moved }
+let aim = null; // the steadied angle on screen for the pointer: exactly what a release launches
 
 const ZONE = 1.25; // cells below the floor: the launch zone
 const SLIDE_MS = 200;
@@ -49,8 +50,9 @@ const MAX_SPARKS = 260;
 const MAX_RINGS = 40;
 const MAX_BEAMS = 14;
 const AIM_STEP = (2 * Math.PI) / 180;
-const DRAG_MIN = 24; // px: a shorter drag, or one that barely goes down, cancels
+const DRAG_MIN = 36; // px: a shorter drag (too twitchy), or one that barely goes down, cancels
 const DRAG_DOWN_MIN = 10;
+const SLACK = { touch: 4, mouse: 2 }; // px: a tremble this small does not move the aim
 const CLICK_MOVE = 8; // px: a mouse press that stays this close is a click
 
 function startGame() {
@@ -145,8 +147,13 @@ function ring(x, y, radius, width, color) {
 /** The angle the dotted line shows, or null. */
 function aimAngle() {
   if (flight || state.over || paused) return null;
-  if (drag?.moved) return dragAngle(drag);
-  return mouse ? pointerAngle(mouse) : keyAim;
+  if (drag?.moved) return aim;
+  return mouse ? (aim ?? pointerAngle(mouse)) : keyAim; // no aim yet: the mouse did not move since the last shot
+}
+
+/** The pointer moved: steady the aim. */
+function updateAim() {
+  aim = L.steadyAngle(aim, drag?.moved ? dragAngle(drag) : mouse ? pointerAngle(mouse) : null);
 }
 
 function draw() {
@@ -501,7 +508,8 @@ play.addEventListener('pointerdown', (e) => {
   const at = { x: e.clientX, y: e.clientY };
   drag = { id: e.pointerId, ...at, to: at, mouse: e.pointerType === 'mouse', moved: false };
   keyAim = null;
-  mouse = drag.mouse ? at : null;
+  mouse = drag.mouse ? L.steadyPoint(mouse, at, SLACK.mouse) : null;
+  updateAim();
   try {
     play.setPointerCapture(e.pointerId);
   } catch {
@@ -512,24 +520,28 @@ play.addEventListener('pointerdown', (e) => {
 
 play.addEventListener('pointermove', (e) => {
   const at = { x: e.clientX, y: e.clientY };
+  const slack = e.pointerType === 'mouse' ? SLACK.mouse : SLACK.touch;
   if (e.pointerId === drag?.id) {
-    drag.to = at;
-    drag.moved ||= Math.hypot(at.x - drag.x, at.y - drag.y) > CLICK_MOVE;
+    drag.to = L.steadyPoint(drag.to, at, slack);
+    if (!drag.moved && Math.hypot(at.x - drag.x, at.y - drag.y) > CLICK_MOVE) {
+      drag.moved = true;
+      aim = null; // from the pointer to the slingshot: start afresh
+    }
   } else if (drag || e.pointerType !== 'mouse' || e.buttons) return;
   if (e.pointerType === 'mouse') {
-    mouse = onControl(e) && !drag ? null : at;
+    mouse = onControl(e) && !drag ? null : L.steadyPoint(mouse, at, slack);
     keyAim = null;
   }
+  updateAim();
   redraw();
 });
 
 play.addEventListener('pointerup', (e) => {
   if (e.pointerId !== drag?.id) return;
-  drag.to = { x: e.clientX, y: e.clientY };
-  const done = drag;
+  // Launch what the line shows: a finger that rolls while lifting changes nothing.
+  const angle = drag.moved || drag.mouse ? aim : null;
   drag = null;
-  const moved = done.moved || Math.hypot(done.to.x - done.x, done.to.y - done.y) > CLICK_MOVE;
-  const angle = moved ? dragAngle(done) : done.mouse ? pointerAngle(done.to) : null;
+  aim = null;
   if (angle === null) redraw();
   else launch(angle);
 });
@@ -537,12 +549,14 @@ play.addEventListener('pointerup', (e) => {
 play.addEventListener('pointercancel', (e) => {
   if (e.pointerId !== drag?.id) return;
   drag = null;
+  aim = null;
   redraw();
 });
 
 play.addEventListener('pointerleave', (e) => {
   if (e.pointerType !== 'mouse' || drag) return;
   mouse = null;
+  aim = null;
   redraw();
 });
 

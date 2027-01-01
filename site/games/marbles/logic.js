@@ -89,6 +89,28 @@ export function clampAngle(angle) {
   return Math.min(Math.PI - MIN_ANGLE, Math.max(MIN_ANGLE, angle));
 }
 
+/**
+ * Aiming with a finger that is never quite still. The point follows the finger as if pulled by
+ * a string of length `slack` (px): a tremble shorter than that moves nothing.
+ */
+export function steadyPoint(prev, to, slack) {
+  if (!prev) return to;
+  const dx = to.x - prev.x;
+  const dy = to.y - prev.y;
+  const d = Math.hypot(dx, dy);
+  if (d <= slack) return prev;
+  const k = (d - slack) / d;
+  return { x: prev.x + dx * k, y: prev.y + dy * k };
+}
+
+const STEADY = (8 * Math.PI) / 180; // a change this big is followed at once
+/** The next shown angle: small changes count for a fraction (fine aim), big ones in full. */
+export function steadyAngle(prev, target) {
+  if (prev === null || target === null) return target;
+  const diff = target - prev;
+  return prev + diff * Math.min(1, Math.max(0.2, Math.abs(diff) / STEADY));
+}
+
 /** Launch: remembers the angle, so a killed app can finish the shot. */
 export function startShot(state, angle) {
   if (state.over || state.shot !== null || !Number.isFinite(angle)) return state;

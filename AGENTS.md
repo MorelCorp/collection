@@ -148,6 +148,8 @@ migrations, word lists, release steps).
 Design for a 375–430 pt wide portrait iPhone first: `viewport-fit=cover` + `env(safe-area-inset-*)`,
 touch targets ≥ 44 px, sizes from `vw`/`dvh` with `min()`/`clamp()`, `touch-action: none` on
 swipe areas, no page scroll during play. Check both iPhone SE and Pro Max sizes.
+Installed on an iPhone, iOS blurs the top ~90 px: `--safe-top` (base.css) accounts for it, so use it,
+never `env(safe-area-inset-top)`.
 
 Every game must also work well on a large tablet (iPad Pro, Android tablet; portrait and
 landscape) and on a computer monitor (1920×1080, mouse and keyboard). "Work well" means the

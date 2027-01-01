@@ -2,7 +2,7 @@
 
 body {
   /* Height taken by everything but the board: bar, date row, tray, buttons, hint, gaps. */
-  --chrome: calc(var(--safe-top) + var(--safe-bottom) + 360 * var(--ui));
+  --chrome: calc(var(--safe-top) + var(--safe-bottom) + 380 * var(--ui));
   --cell: min(calc(var(--avail) / 7), calc((100vh - var(--chrome)) / 8));
   --cell: min(calc(var(--avail) / 7), calc((100dvh - var(--chrome)) / 8));
   --boardw: calc(var(--cell) * 7);

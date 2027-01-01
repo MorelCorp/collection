@@ -491,3 +491,14 @@ test('a v1 save with bombs keeps its game: bombs become plain blocks', () => {
   const none = { game: null, best: 0, gamesPlayed: 0 };
   assert.deepEqual(L.dropBombs(none), none);
 });
+
+test('steady aim: a tremble moves nothing, a real move is followed', () => {
+  const p = { x: 100, y: 100 };
+  assert.equal(L.steadyPoint(p, { x: 102, y: 97 }, 4), p);
+  assert.deepEqual(L.steadyPoint(p, { x: 110, y: 100 }, 4), { x: 106, y: 100 });
+  const deg = Math.PI / 180;
+  assert.equal(L.steadyAngle(null, 1), 1);
+  assert.equal(L.steadyAngle(1, null), null);
+  assert.ok(Math.abs(L.steadyAngle(90 * deg, 91 * deg) - 90.2 * deg) < 1e-9); // fine
+  assert.ok(Math.abs(L.steadyAngle(90 * deg, 120 * deg) - 120 * deg) < 1e-9); // big: at once
+});

@@ -58,25 +58,43 @@ test('the daily and the layout sheet', async ({ page }) => {
   expect(day).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 });
 
-test('Classiques changes the tile faces and survives a reload', async ({ page }) => {
+test('the Tuiles button swaps the tile faces at once, in both modes, and the choice is saved', async ({ page }) => {
   await open(page, seeded().data);
   const first = page.locator('.tile:not([hidden])').first();
   const before = await first.innerHTML();
-  await page.locator('#new').click();
-  await page.locator('#tile-seg [data-tiles="classic"]').click();
-  await expect(page.locator('#tile-seg [data-tiles="classic"]')).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('#layouts [data-close]').click();
+  await page.locator('#tiles-btn').click();
+  await expect(page.locator('#layouts')).toBeHidden(); // no popup
   expect(await first.innerHTML()).not.toBe(before);
   await page.reload();
   expect(await first.innerHTML()).not.toBe(before);
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('tc:game:pagoda')).data.tiles);
-  expect(saved).toBe('classic');
+  const tiles = () => page.evaluate(() => JSON.parse(localStorage.getItem('tc:game:pagoda')).data.tiles);
+  expect(await tiles()).toBe('classic');
+  await page.locator('#tiles-btn').click();
+  expect(await first.innerHTML()).toBe(before);
+  await page.locator('#mode-daily').click();
+  await page.locator('#tiles-btn').click();
+  expect(await tiles()).toBe('classic');
 });
 
-test('Du jour: the Tuiles button opens the style choice only', async ({ page }) => {
-  await open(page, { mode: 'daily', daily: null, free: null, stats: { wins: {}, lastDaily: null, streak: 0, bestStreak: 0 } });
-  await expect(page.locator('#new')).toBeHidden();
-  await page.locator('#tiles-btn').click();
-  await expect(page.locator('#tile-seg')).toBeVisible();
-  await expect(page.locator('#layout-list')).toBeHidden();
+test('the board is centred and no tile leaves the screen', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await open(page, seeded().data);
+  const [left, right] = await page.locator('.tile:not([hidden])').evaluateAll((els) => {
+    const r = els.map((e) => e.getBoundingClientRect());
+    return [Math.min(...r.map((q) => q.left)), Math.max(...r.map((q) => q.right))];
+  });
+  expect(left).toBeGreaterThanOrEqual(0);
+  expect(right).toBeLessThanOrEqual(375);
+  // The board itself is centred (the tiles lean right a little: each layer is shifted).
+  const b = await page.locator('#board').boundingBox();
+  expect(Math.abs(b.x - (375 - b.x - b.width))).toBeLessThan(3);
+});
+
+test('the buttons fit on one line on an iPhone SE', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await open(page, seeded().data);
+  const a = await page.locator('.seg').first().boundingBox();
+  const b = await page.locator('#tiles-btn').boundingBox();
+  expect(b.x + b.width).toBeLessThanOrEqual(375 - 15);
+  expect(Math.abs(a.y + a.height / 2 - b.y - b.height / 2)).toBeLessThan(3);
 });

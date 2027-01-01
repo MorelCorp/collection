@@ -92,15 +92,14 @@ function paintTyping() {
 
 // ---- Keyboard ---------------------------------------------------------------------
 
-// AZERTY for the French words, QWERTY for the English ones.
-const LAYOUTS = { fr: ['azertyuiop', 'qsdfghjklm', '>wxcvbn<'], en: ['qwertyuiop', 'asdfghjkl', '>zxcvbnm<'] };
+// QWERTY in both languages (Québec keyboards).
+const LAYOUT = ['qwertyuiop', 'asdfghjkl', '>zxcvbnm<'];
 const keyboardEl = $('keyboard');
 let keyEls = {};
 function buildKeyboard() {
   keyboardEl.replaceChildren();
   keyEls = {};
-  keyboardEl.dataset.layout = lang();
-  for (const line of LAYOUTS[lang()]) {
+  for (const line of LAYOUT) {
     const row = document.createElement('div');
     row.className = 'krow';
     for (const k of line) {
@@ -413,8 +412,8 @@ function helpHtml() {
     calendrier : <span class="cal-day won">5</span> trouvé, <span class="cal-day lost">6</span>
     raté, <span class="cal-day playing">7</span> commencé.</p>
     <h3>Français ou anglais</h3>
-    <p>Le bouton <strong>FR</strong> / <strong>EN</strong> en haut change la langue des mots
-    (clavier AZERTY en français, QWERTY en anglais). Chaque langue a ses propres mots, ses
+    <p>Le bouton <strong>FR</strong> / <strong>EN</strong> en haut change la langue des mots.
+    Chaque langue a ses propres mots, ses
     parties et ses statistiques.</p>`;
 }
 

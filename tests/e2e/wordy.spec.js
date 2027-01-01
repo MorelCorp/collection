@@ -114,12 +114,12 @@ test('an English-only save (v1) moves to the English words; stats count per lang
   expect(Object.keys(data.days.en)).toHaveLength(2);
 });
 
-test('the language switch changes the words, the keyboard and the progress', async ({ page }) => {
-  await expect(page.locator('.krow').first().locator('.key').first()).toHaveText('a'); // AZERTY
+test('the language switch changes the words and the progress, on a QWERTY keyboard', async ({ page }) => {
+  await expect(page.locator('.krow').first()).toHaveText('qwertyuiop');
   await type(page, OTHER);
   await expect(page.locator('#board[data-busy]')).toHaveCount(0, { timeout: 5000 }); // the switch waits for the flip
   await page.locator('#lang-btn').click();
-  await expect(page.locator('.krow').first().locator('.key').first()).toHaveText('q'); // QWERTY
+  await expect(page.locator('.krow').first()).toHaveText('qwertyuiop');
   await expect(page.locator('.row').first().locator('.tile.filled')).toHaveCount(0); // English day untouched
   await type(page, EN[345]); // the English word of the day
   await expect(page.locator('#result-title')).toHaveText('Du premier coup!');
