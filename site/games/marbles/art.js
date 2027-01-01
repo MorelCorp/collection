@@ -16,7 +16,6 @@ const CORNERS = { tl: [1, 1], tr: [-1, 1], bl: [1, -1], br: [-1, -1] };
 export function labelAt(kind) {
   const s = CORNERS[kind];
   if (s) return { x: s[0] > 0 ? 0.33 : 0.67, y: s[1] > 0 ? 0.33 : 0.67, size: 0.3 };
-  if (kind === 'bomb') return { x: 0.47, y: 0.57, size: 0.34 };
   if (kind === 'laserh' || kind === 'laserv') return { x: 0.5, y: 0.5, size: 0.31 };
   return { x: 0.5, y: 0.5, size: kind === 'double' ? 0.36 : 0.43 };
 }
@@ -71,16 +70,6 @@ function chevron(g, x, y, dx, dy, s) {
   g.lineTo(x + dx * s * 0.6, y + dy * s * 0.6);
   g.lineTo(x - dx * s * 0.5 + dy * s, y - dy * s * 0.5 + dx * s);
   g.stroke();
-}
-
-function star(g, x, y, outer, inner, points) {
-  g.beginPath();
-  for (let i = 0; i < points * 2; i++) {
-    const a = (i * Math.PI) / points;
-    const r = i % 2 ? inner : outer;
-    g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
-  }
-  g.closePath();
 }
 
 /** Draw a block of side `u` at the origin of `g`. */
@@ -147,44 +136,6 @@ function paintBlock(g, u, kind, hue) {
       g.lineWidth = u * width;
       g.stroke();
     }
-  }
-  if (kind === 'bomb') {
-    const cx = u * 0.47;
-    const cy = u * 0.57;
-    const r = u * 0.35;
-    const body = g.createRadialGradient(cx - r * 0.45, cy - r * 0.5, r * 0.05, cx, cy, r);
-    body.addColorStop(0, '#8d86b8');
-    body.addColorStop(0.4, '#2e2752');
-    body.addColorStop(1, '#0d0820');
-    // Cap and fuse.
-    g.save();
-    g.translate(cx + r * 0.68, cy - r * 0.72);
-    g.rotate(Math.PI / 4);
-    g.fillStyle = '#1c1536';
-    g.fillRect(-u * 0.09, -u * 0.05, u * 0.18, u * 0.11);
-    g.restore();
-    g.beginPath();
-    g.moveTo(cx + r * 0.78, cy - r * 0.84);
-    g.quadraticCurveTo(u * 0.77, u * 0.09, u * 0.86, u * 0.16);
-    g.lineWidth = u * 0.045;
-    g.strokeStyle = '#fff2c4';
-    g.stroke();
-    g.beginPath();
-    g.arc(cx, cy, r, 0, TAU);
-    g.fillStyle = body;
-    g.fill();
-    g.lineWidth = u * 0.025;
-    g.strokeStyle = 'rgb(255 255 255 / 0.55)';
-    g.stroke();
-    star(g, u * 0.86, u * 0.16, u * 0.14, u * 0.055, 7);
-    g.fillStyle = '#ffd21f';
-    g.fill();
-    g.lineWidth = u * 0.02;
-    g.strokeStyle = '#ff5a1f';
-    g.stroke();
-    star(g, u * 0.86, u * 0.16, u * 0.06, u * 0.03, 5);
-    g.fillStyle = '#fff';
-    g.fill();
   }
 }
 

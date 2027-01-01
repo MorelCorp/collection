@@ -162,10 +162,10 @@ test('the slingshot works from the launch zone', async ({ page }) => {
   await expect(page.locator('#score')).toHaveText('6');
 });
 
-test('bombs and lasers go off without an error', async ({ page }) => {
+test('a v1 save with a bomb loads, and lasers go off without an error', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await open(page, game([[5, 3, 1, 'laserh'], [5, 1, 1, 'bomb'], [5, 0, 9], [4, 6, 2, 'tl']], { turn: 20 }));
+  await open(page, game([[5, 3, 1, 'laserh'], [5, 1, 30, 'bomb'], [5, 0, 9], [4, 6, 2, 'tl']], { turn: 20 }));
   await page.keyboard.press(' ');
   await expect(page.locator('#score')).toHaveText('21');
   expect(errors).toEqual([]);

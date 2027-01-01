@@ -13,9 +13,9 @@ const GAME_ID = 'marbles';
 // Saved as tc:game:marbles. Bump `version` and add a migration if this shape changes
 // (AGENTS.md, "Saves"). Released saves must keep loading forever.
 const store = gameStore(GAME_ID, {
-  version: 1,
+  version: 2,
   defaults: () => ({ game: null, best: 0, gamesPlayed: 0 }),
-  migrations: {},
+  migrations: { 1: L.dropBombs },
 });
 
 const $ = (id) => document.getElementById(id);
@@ -34,8 +34,6 @@ let flashes = []; // a block just hit: { r, c, t }
 let sparks = []; // { x, y, vx, vy, t, life, color, size } in cells
 let rings = []; // { x, y, t, life, from, to, color }
 let beams = []; // { r, c, across, t, hue }
-let blasts = []; // bomb light: { x, y, t }
-let shake = 0; // ms left of the board shaking
 let keyAim = null; // angle chosen with the keys, while it is shown
 let keyAngle = Math.PI / 2;
 let mouse = null; // { x, y } in client px, while a mouse is over the play area
@@ -47,12 +45,9 @@ const FLASH_MS = 130;
 const SPARK_MS = 480;
 const RING_MS = 320;
 const BEAM_MS = 420;
-const BLAST_MS = 380;
-const SHAKE_MS = 260;
 const MAX_SPARKS = 260;
 const MAX_RINGS = 40;
 const MAX_BEAMS = 14;
-const MAX_BLASTS = 8;
 const AIM_STEP = (2 * Math.PI) / 180;
 const DRAG_MIN = 24; // px: a shorter drag, or one that barely goes down, cancels
 const DRAG_DOWN_MIN = 10;
@@ -159,8 +154,7 @@ function draw() {
   const time = performance.now();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(background, 0, 0);
-  const quake = shake > 0 ? (shake / SHAKE_MS) * cell * 0.09 : 0;
-  ctx.setTransform(dpr, 0, 0, dpr, quake * dpr * Math.sin(time / 17), quake * dpr * Math.cos(time / 13));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   const grid = flight ? flight.grid : state.grid;
   const kind = flight ? flight.kind : state.kind;
@@ -269,14 +263,6 @@ function drawTrails() {
 
 function drawEffects() {
   ctx.globalCompositeOperation = 'lighter';
-  for (const b of blasts) {
-    const k = Math.max(0, b.t / BLAST_MS);
-    ctx.globalAlpha = 0.3 * k * k * k; // the whole board flashes for an instant
-    ctx.fillStyle = '#ff9a3c';
-    ctx.fillRect(0, 0, L.COLS * cell, (L.ROWS + ZONE) * cell);
-    ctx.globalAlpha = k;
-    stamp(art.light('#ff8a1f'), b.x, b.y, (cell * (2.2 + 2.2 * (1 - k)) * dpr) / 128);
-  }
   for (const o of rings) {
     const k = Math.max(0, o.t / o.life);
     const radius = o.from + (o.to - o.from) * (1 - k * k);
@@ -350,12 +336,6 @@ function addEffects(events) {
     } else if (e.type === 'break') {
       circle(x, y, 0.2, 1, colorOf(e.value, 70));
       burst(x, y, 14, 4, colorOf(e.value, 65), 0.12);
-    } else if (e.type === 'bomb') {
-      add(blasts, { x, y, t: BLAST_MS }, MAX_BLASTS);
-      circle(x, y, 0.4, 2.3, '#ffd23f', 460);
-      circle(x, y, 0.2, 1.8, '#ff5a3c', 380);
-      for (const color of ['#ffd23f', '#ff7a1f', '#ffffff']) burst(x, y, 16, 7, color, 0.13, 560);
-      shake = SHAKE_MS;
     } else if (e.type === 'laser') {
       const across = e.orientation === 'h';
       const hue = hueOf(Math.ceil(flight.turn / 2)); // the colour a new laser has
@@ -376,8 +356,6 @@ function clearEffects() {
   sparks = [];
   rings = [];
   beams = [];
-  blasts = [];
-  shake = 0;
 }
 
 const age = (list, dt) => {
@@ -389,13 +367,11 @@ function tick(dt) {
   flashes = age(flashes, dt);
   rings = age(rings, dt);
   beams = age(beams, dt);
-  blasts = age(blasts, dt);
   sparks = age(sparks, dt);
   for (const s of sparks) {
     s.x += (s.vx * dt) / 1000;
     s.y += (s.vy * dt) / 1000;
   }
-  if (shake > 0) shake -= dt;
   if (slide > 0) {
     slide -= dt;
     if (slide <= 0) renderOverlay();
@@ -417,7 +393,7 @@ function tick(dt) {
   }
 
   draw();
-  const busy = flashes.length || sparks.length || rings.length || beams.length || blasts.length || shake > 0;
+  const busy = flashes.length || sparks.length || rings.length || beams.length;
   if (!flight && slide <= 0 && !busy) {
     anim.stop();
     draw(); // at rest: the pick-ups stop mid-pulse otherwise
@@ -616,8 +592,7 @@ startShell({
         <li><strong>Au clavier\u00a0:</strong> ← et → pour viser, Espace ou ↑ pour lancer, N pour une nouvelle partie.</li>
         <li><strong>Blocs\u00a0:</strong> chaque coup enlève 1 au nombre\u00a0; à zéro, le bloc se brise. Les blocs à double cadre commencent avec le double.</li>
         <li><strong>Triangles\u00a0:</strong> leur long côté renvoie les billes en angle.</li>
-        <li><strong>Bombes\u00a0:</strong> en se brisant, elles enlèvent le numéro du tour aux blocs tout autour.</li>
-        <li><strong>Lasers\u00a0:</strong> les losanges fléchés tirent sur leur rangée ou leur colonne et enlèvent la moitié du numéro du tour. Les explosions peuvent s’enchaîner.</li>
+        <li><strong>Lasers\u00a0:</strong> les losanges fléchés, en se brisant, tirent sur leur rangée ou leur colonne et enlèvent la moitié du numéro du tour. Un laser peut en déclencher un autre.</li>
         <li><strong>Billes à ramasser\u00a0:</strong> touchez-les pour ajouter une bille au tour suivant.</li>
         <li><strong>Rappeler\u00a0:</strong> ramène toutes les billes d’un coup et termine le tour.</li>
         <li><strong>Tour suivant\u00a0:</strong> on repart d’où la première bille est revenue, les blocs descendent d’une rangée et une nouvelle rangée apparaît.</li>

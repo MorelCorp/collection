@@ -6,7 +6,7 @@
 //   grid[r][c]    0 empty, a positive integer = block with that many hits left, -1 = marble pick-up
 //   kind[r][c]    '' (empty or pick-up), or the block's kind, one of KINDS:
 //                 'block', 'double' (starts at twice the turn), 'tl' 'tr' 'bl' 'br' (triangle,
-//                 named after its solid corner), 'bomb', 'laserh', 'laserv'
+//                 named after its solid corner), 'laserh', 'laserv'
 //   shot          the angle of the shot in progress (radians), or null
 // An angle is measured from the floor: 0 points right, PI / 2 up, PI left.
 //
@@ -29,13 +29,12 @@ const BLOCK_CHANCE = 0.55;
 const SPECIALS = [
   { group: 'triangle', rate: 1 / 5, from: 3 },
   { group: 'double', rate: 1 / 6, from: 5 },
-  { group: 'bomb', rate: 1 / 14, from: 8 },
   { group: 'laser', rate: 1 / 14, from: 12 },
 ];
 // Triangles: [sx, sy] = +1 when the solid corner is on the left / top, -1 on the right / bottom.
 const SOLID = { tl: [1, 1], tr: [-1, 1], bl: [1, -1], br: [-1, -1] };
 const TRIANGLES = Object.keys(SOLID);
-export const KINDS = ['block', 'double', ...TRIANGLES, 'bomb', 'laserh', 'laserv'];
+export const KINDS = ['block', 'double', ...TRIANGLES, 'laserh', 'laserv'];
 const AIM_TAIL = 1.5; // cells of the dotted line after the first bounce
 const EPS = 1e-9;
 
@@ -58,7 +57,7 @@ function newKind(n, rng) {
 }
 
 const startValue = (kind, n) =>
-  kind === 'double' ? 2 * n : kind === 'bomb' || kind.startsWith('laser') ? Math.ceil(n / 2) : n;
+  kind === 'double' ? 2 * n : kind.startsWith('laser') ? Math.ceil(n / 2) : n;
 
 /** The row that appears on turn `n`: { row, kind }. */
 export function newRow(n, rng = Math.random) {
@@ -220,8 +219,8 @@ export function createFlight(state) {
 }
 
 /**
- * Take `damage` off the block at (r, c). Returns true when it broke and must now go off
- * (bomb or laser). Pick-ups and empty cells are never touched.
+ * Take `damage` off the block at (r, c). Returns its kind when it is a laser that broke and
+ * must now go off, else false. Pick-ups and empty cells are never touched.
  */
 function damageCell(f, r, c, damage, events) {
   const value = f.grid[r]?.[c];
@@ -232,7 +231,7 @@ function damageCell(f, r, c, damage, events) {
   events.push({ type: left ? 'hit' : 'break', r, c, value, kind });
   if (left) return false;
   f.kind[r][c] = '';
-  return kind === 'bomb' || kind === 'laserh' || kind === 'laserv' ? kind : false;
+  return kind === 'laserh' || kind === 'laserv' ? kind : false;
 }
 
 /** One marble hit on (r, c), with any chain of blasts it sets off. */
@@ -246,23 +245,16 @@ function strike(f, r, c, events) {
   damage(r, c, 1);
   for (let i = 0; i < queue.length; i++) {
     const { r: br, c: bc, kind } = queue[i];
-    if (kind === 'bomb') {
-      events.push({ type: 'bomb', r: br, c: bc });
-      for (let dr = -1; dr <= 1; dr++) {
-        for (let dc = -1; dc <= 1; dc++) if (dr || dc) damage(br + dr, bc + dc, f.turn);
-      }
-    } else {
-      const across = kind === 'laserh';
-      events.push({ type: 'laser', r: br, c: bc, orientation: across ? 'h' : 'v' });
-      const power = Math.ceil(f.turn / 2);
-      for (let j = 0; j < (across ? COLS : ROWS); j++) damage(across ? br : j, across ? j : bc, power);
-    }
+    const across = kind === 'laserh';
+    events.push({ type: 'laser', r: br, c: bc, orientation: across ? 'h' : 'v' });
+    const power = Math.ceil(f.turn / 2);
+    for (let j = 0; j < (across ? COLS : ROWS); j++) damage(across ? br : j, across ? j : bc, power);
   }
 }
 
 /**
  * Advance the flight by one fixed step. Returns what happened: [{ type, r, c, ... }], type being
- * 'hit' | 'break' (with the value and kind before the damage), 'bomb', 'laser' (with
+ * 'hit' | 'break' (with the value and kind before the damage), 'laser' (with
  * orientation 'h' | 'v') or 'pickup'.
  */
 export function stepFlight(f) {
@@ -370,6 +362,14 @@ export function aimPath(state, angle) {
 }
 
 // ---- Saves -----------------------------------------------------------------
+
+/** Save v1 -> v2: bombs are gone (too strong); those on the board become plain blocks. */
+export function dropBombs(data) {
+  const kind = data.game?.kind;
+  if (!Array.isArray(kind)) return data;
+  const plain = (row) => (Array.isArray(row) ? row.map((k) => (k === 'bomb' ? 'block' : k)) : row);
+  return { ...data, game: { ...data.game, kind: kind.map(plain) } };
+}
 
 const isGrid = (g, cell) =>
   Array.isArray(g) &&

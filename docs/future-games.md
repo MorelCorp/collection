@@ -125,6 +125,7 @@ Work on the app itself (menu, shell, kit), not a single game. Same statuses as a
 - Menu: favourites (`v0.13.0`): star on each card, "Favoris" replaces the top row, `tc:prefs`
 - Menu: colours per game (`v0.13.0`): each game has a `color` in `games.js`; tinted icons and cards, colour bars under the title, faint grid behind
 - Billes — `marbles` (v0.15.0): aim once, launch a string of marbles, break the numbered blocks (Ballz
-  genre, our own look); triangles, bombs and lasers, deterministic physics in `logic.js`
+  genre, our own look); triangles and lasers, deterministic physics in `logic.js`
+  - v0.16.1: bombs removed (too strong, JF); save v2 turns those on a board into plain blocks
 - Jardinage — `garden` (v0.16.0): solo roll-and-write (Three Sisters rules, our own look), against la
   voisine; rules in [garden-rules.md](garden-rules.md). Later, maybe: a weather option

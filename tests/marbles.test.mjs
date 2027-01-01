@@ -165,7 +165,7 @@ test('a pick-up reaching the last row just disappears', () => {
 
 test('new rows follow the constraints', () => {
   const rng = seeded(4);
-  const from = { block: 1, tl: 3, tr: 3, bl: 3, br: 3, double: 5, bomb: 8, laserh: 12, laserv: 12 };
+  const from = { block: 1, tl: 3, tr: 3, bl: 3, br: 3, double: 5, laserh: 12, laserv: 12 };
   const count = {};
   let blocks = 0;
   for (let i = 0; i < 6000; i++) {
@@ -178,7 +178,7 @@ test('new rows follow the constraints', () => {
       const k = kind[c];
       if (v <= 0) return assert.equal(k, '');
       assert.ok(n >= from[k], `${k} on turn ${n}`);
-      const value = k === 'double' ? 2 * n : k === 'bomb' || k.startsWith('laser') ? Math.ceil(n / 2) : n;
+      const value = k === 'double' ? 2 * n : k.startsWith('laser') ? Math.ceil(n / 2) : n;
       assert.equal(v, value);
       if (n >= 12) {
         blocks++;
@@ -188,7 +188,7 @@ test('new rows follow the constraints', () => {
       }
     });
   }
-  for (const [group, rate] of [['triangle', 1 / 5], ['double', 1 / 6], ['bomb', 1 / 14], ['laser', 1 / 14]]) {
+  for (const [group, rate] of [['triangle', 1 / 5], ['double', 1 / 6], ['laser', 1 / 14]]) {
     assert.ok(Math.abs(count[group] / blocks - rate) < 0.015, `${group}: ${count[group] / blocks}`);
   }
   for (const k of L.KINDS) assert.ok(count[k], k);
@@ -199,7 +199,7 @@ test('new rows follow the constraints', () => {
 });
 
 test('kinds follow their block down and go away with it', () => {
-  const s = board([[2, 1, 8, 'double'], [2, 2, 1, 'tl'], [2, 4, 3, 'bomb']]);
+  const s = board([[2, 1, 8, 'double'], [2, 2, 1, 'tl'], [2, 4, 3, 'laserh']]);
   const shot = L.startShot(s, UP);
   const f = L.createFlight(shot);
   L.recall(f);
@@ -207,7 +207,7 @@ test('kinds follow their block down and go away with it', () => {
   const next = L.endTurn(shot, f, () => 0.999999);
   assert.equal(next.kind[3][1], 'double');
   assert.equal(next.kind[3][2], '');
-  assert.equal(next.kind[3][4], 'bomb');
+  assert.equal(next.kind[3][4], 'laserh');
   assert.ok(L.isValidState(next));
 });
 
@@ -337,30 +337,6 @@ function setOff(items, extra) {
   return fly(board(items, extra), UP);
 }
 
-test('a bomb takes the turn number off the 8 cells around it', () => {
-  const around = [];
-  for (let r = 2; r <= 4; r++) for (let c = 2; c <= 4; c++) if (r !== 3 || c !== 3) around.push([r, c, 25]);
-  // The block under the bomb is left out so the marble reaches the bomb.
-  const items = [...around.filter(([r, c]) => !(r === 4 && c === 3)), [3, 3, 1, 'bomb'], [3, 5, 25], [2, 0, -1]];
-  const { f, events } = setOff(items, { turn: 10 });
-  assert.equal(events.filter((e) => e.type === 'bomb').length, 1);
-  assert.equal(f.grid[3][3], 0);
-  assert.equal(f.kind[3][3], '');
-  for (const [r, c] of around) if (!(r === 4 && c === 3)) assert.ok(f.grid[r][c] <= 15, `${r},${c}`);
-  assert.equal(f.grid[2][2], 15);
-  assert.equal(f.grid[3][5], 25, 'two cells away');
-  assert.equal(f.grid[2][0], -1);
-});
-
-test('bombs on the border stay on the board, and pick-ups survive', () => {
-  const s = board([[1, 0, 1, 'bomb'], [1, 1, -1], [2, 1, 4]], { x: 0.5 });
-  const { f } = fly(s, UP);
-  assert.equal(f.grid[2][1], 0);
-  assert.ok(f.grid[1][1] === -1 || f.picked === 1);
-  assert.equal(f.grid.length, L.ROWS);
-  assert.ok(f.grid.every((row) => row.length === L.COLS));
-});
-
 test('a laser hits its whole row or column with half the turn number', () => {
   const h = setOff([[3, 3, 1, 'laserh'], [3, 0, 9], [3, 6, 3], [2, 3, 9], [3, 1, -1]], { turn: 11 });
   assert.deepEqual(h.events.find((e) => e.type === 'laser'), { type: 'laser', r: 3, c: 3, orientation: 'h' });
@@ -375,13 +351,13 @@ test('a laser hits its whole row or column with half the turn number', () => {
 });
 
 test('blasts chain, each block going off once', () => {
-  const { f, events } = setOff([[5, 3, 1, 'laserh'], [5, 0, 2, 'laserv'], [1, 0, 2, 'bomb'], [1, 1, 3, 'bomb'], [2, 0, 4, 'laserh'], [2, 6, 7]], {
+  const { f, events } = setOff([[5, 3, 1, 'laserh'], [5, 0, 2, 'laserv'], [2, 0, 4, 'laserh'], [2, 6, 7], [1, 1, 9]], {
     turn: 20,
   });
-  assert.equal(events.filter((e) => e.type === 'bomb').length, 2);
   assert.equal(events.filter((e) => e.type === 'laser').length, 3);
-  assert.ok(f.grid.every((row) => row.every((v) => v === 0)));
-  assert.ok(f.kind.every((row) => row.every((k) => k === '')));
+  assert.equal(f.grid[2][6], 0);
+  assert.equal(f.grid[1][1], 9, 'out of every line');
+  assert.equal(f.kind.flat().filter(Boolean).length, 1);
 });
 
 /** A board part way through a game, with random blocks. */
@@ -499,4 +475,19 @@ test('isValidState rejects bad shapes', () => {
     { ...good, over: true, shot: 1 },
   ];
   bad.forEach((s, i) => assert.ok(!L.isValidState(s), `case ${i}`));
+});
+
+test('a v1 save with bombs keeps its game: bombs become plain blocks', () => {
+  const game = board([[3, 3, 5, 'block'], [4, 2, 7, 'tl']], { turn: 10, balls: 4 });
+  game.kind[3][3] = 'bomb';
+  assert.ok(!L.isValidState(game));
+  const old = { game, best: 12, gamesPlayed: 3 };
+  const data = L.dropBombs(structuredClone(old));
+  assert.ok(L.isValidState(data.game));
+  assert.equal(data.game.kind[3][3], 'block');
+  assert.equal(data.game.grid[3][3], 5);
+  assert.equal(data.game.kind[4][2], 'tl');
+  assert.deepEqual([data.best, data.gamesPlayed, data.game.turn], [12, 3, 10]);
+  const none = { game: null, best: 0, gamesPlayed: 0 };
+  assert.deepEqual(L.dropBombs(none), none);
 });
